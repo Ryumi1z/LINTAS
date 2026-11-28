@@ -15,14 +15,23 @@ class CheckInController extends Controller
 {
     public function index(Request $request): View
     {
-        $date = $request->query('date', now()->toDateString());
+        $date = trim((string) $request->query('date', ''));
         $checkStatus = $request->query('check_status', 'all');
+        $search = trim((string) $request->query('q', ''));
 
         $query = VisitBooking::with(['topic', 'visitSession'])
             ->where('status', 'approved');
 
         if ($date !== '') {
             $query->whereDate('visit_date', $date);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('booking_code', 'like', '%' . $search . '%')
+                    ->orWhere('institution_name', 'like', '%' . $search . '%')
+                    ->orWhere('pic_name', 'like', '%' . $search . '%');
+            });
         }
 
         if ($checkStatus === 'waiting') {
@@ -33,9 +42,9 @@ class CheckInController extends Controller
             $query->whereNotNull('checked_out_at');
         }
 
-        $bookings = $query->orderBy('visit_session_id')->orderBy('id')->get();
+        $bookings = $query->orderBy('visit_date')->orderBy('visit_session_id')->orderBy('id')->get();
 
-        return view('petugas.check_in.index', compact('bookings', 'date', 'checkStatus'));
+        return view('petugas.check_in.index', compact('bookings', 'date', 'checkStatus', 'search'));
     }
 
     public function checkIn(Request $request, VisitBooking $booking): RedirectResponse

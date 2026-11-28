@@ -8,8 +8,10 @@ use App\Models\Topic;
 use App\Models\VisitBooking;
 use App\Models\VisitSession;
 use App\Models\VisitStatusLog;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -28,7 +30,7 @@ class BookingController extends Controller
             ->orderBy('start_time')
             ->get();
 
-        $minStudiBandingDate = now()->addDays(7)->toDateString();
+        $minStudiBandingDate = now()->addDays(3)->toDateString();
         $todayDate = now()->toDateString();
 
         return view('public.booking', compact('topics', 'sessions', 'minStudiBandingDate', 'todayDate'));
@@ -49,7 +51,7 @@ class BookingController extends Controller
         ];
 
         if ($visitType === 'studi_banding') {
-            $minDate = now()->addDays(7)->toDateString();
+            $minDate = now()->addDays(3)->toDateString();
             $rules['topic_id'] = ['required', 'exists:topics,id'];
             $rules['visit_date'] = ['required', 'date', 'after_or_equal:' . $minDate];
             $rules['proposal_pdf'] = ['required', 'file', 'mimes:pdf', 'max:2048'];
@@ -63,7 +65,7 @@ class BookingController extends Controller
 
         $validated = $request->validate($rules, [
             'visit_date.after_or_equal' => $visitType === 'studi_banding'
-                ? 'Pengajuan studi banding wajib dilakukan minimal H-7 sebelum tanggal kunjungan.'
+                ? 'Pengajuan studi banding wajib dilakukan minimal H-3 sebelum tanggal kunjungan.'
                 : 'Tanggal kunjungan tidak boleh di masa lalu.',
             'proposal_pdf.required' => 'Surat permohonan PDF wajib diunggah untuk pengajuan studi banding.',
             'proposal_pdf.mimes' => 'File surat permohonan harus berformat PDF.',
@@ -157,6 +159,22 @@ class BookingController extends Controller
         }
 
         return view('public.track', compact('code', 'booking'));
+    }
+
+    public function downloadProof(string $booking_code): Response
+    {
+        $booking = VisitBooking::with(['topic.locations', 'visitSession', 'verifier'])
+            ->where('booking_code', $booking_code)
+            ->firstOrFail();
+
+        if ($booking->status !== 'approved') {
+            abort(403, 'Bukti booking resmi hanya tersedia untuk pengajuan yang berstatus Approved.');
+        }
+
+        $pdf = Pdf::loadView('pdf.booking-proof', compact('booking'))
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->download('Bukti-Booking-' . $booking->booking_code . '.pdf');
     }
 
     private function generateBookingCode(): string

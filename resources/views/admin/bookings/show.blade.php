@@ -5,10 +5,18 @@
 @section('page_title', 'Detail Pengajuan: ' . $booking->booking_code)
 
 @section('header_actions')
-    <a href="{{ route('admin.bookings.index') }}"
-       class="rounded-md border border-[#E4E4E7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#09090B] hover:bg-[#FAFAFA]">
-        &larr; Kembali ke Antrean
-    </a>
+    <div class="flex items-center gap-2">
+        @if ($booking->status === 'approved')
+            <a href="{{ route('public.booking.pdf', $booking->booking_code) }}"
+               class="rounded-md bg-[#09090B] px-3 py-1.5 text-xs font-medium text-[#FFFFFF] hover:bg-[#27272A]">
+                Cetak Bukti PDF
+            </a>
+        @endif
+        <a href="{{ route('admin.bookings.index') }}"
+           class="rounded-md border border-[#E4E4E7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#09090B] hover:bg-[#FAFAFA]">
+            &larr; Kembali ke Antrean
+        </a>
+    </div>
 @endsection
 
 @section('content')

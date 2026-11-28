@@ -4,6 +4,13 @@
 @section('breadcrumb', 'Operasional / Antrean Pengajuan')
 @section('page_title', 'Antrean Pengajuan Kunjungan')
 
+@section('header_actions')
+    <button type="button" id="btn-export-excel"
+            class="inline-flex items-center rounded-md bg-[#09090B] px-3.5 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-[#27272A] transition-colors cursor-pointer">
+        Export Excel
+    </button>
+@endsection
+
 @section('content')
     <div class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-md p-5 mb-5">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -84,6 +91,16 @@
 
             $('#filter-status, #filter-type, #filter-from, #filter-to').on('change', function () {
                 table.ajax.reload();
+            });
+
+            $('#btn-export-excel').on('click', function () {
+                const params = new URLSearchParams({
+                    status: $('#filter-status').val(),
+                    visit_type: $('#filter-type').val(),
+                    date_from: $('#filter-from').val(),
+                    date_to: $('#filter-to').val(),
+                });
+                window.location.href = '{{ route('admin.bookings.export-excel') }}?' + params.toString();
             });
         });
     </script>

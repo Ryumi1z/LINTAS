@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\VisitBookingsExport;
 use App\Http\Controllers\Controller;
 use App\Models\VisitBooking;
 use App\Models\VisitStatusLog;
@@ -11,6 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Yajra\DataTables\Facades\DataTables;
 
 class BookingVerificationController extends Controller
@@ -152,5 +155,17 @@ class BookingVerificationController extends Controller
         return redirect()
             ->route('admin.bookings.show', $booking)
             ->with('success', 'Pengajuan kunjungan telah ditolak (Rejected).');
+    }
+
+    public function exportExcel(Request $request): BinaryFileResponse
+    {
+        $export = new VisitBookingsExport(
+            status: $request->query('status', 'all'),
+            visitType: $request->query('visit_type', 'all'),
+            dateFrom: $request->query('date_from'),
+            dateTo: $request->query('date_to'),
+        );
+
+        return Excel::download($export, 'rekap-kunjungan-' . now()->format('Ymd-His') . '.xlsx');
     }
 }

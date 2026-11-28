@@ -20,6 +20,7 @@ Route::get('/', [LandingController::class, 'index'])->name('public.landing');
 Route::get('/ajukan', [BookingController::class, 'create'])->name('public.booking.create');
 Route::post('/ajukan', [BookingController::class, 'store'])->name('public.booking.store');
 Route::get('/cek-status', [BookingController::class, 'track'])->name('public.track');
+Route::get('/booking/{booking_code}/bukti-pdf', [BookingController::class, 'downloadProof'])->name('public.booking.pdf');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
@@ -51,6 +52,7 @@ Route::prefix('admin')
         Route::resource('blocked-dates', BlockedDateController::class)->except(['show']);
 
         Route::get('/bookings', [BookingVerificationController::class, 'index'])->name('bookings.index');
+        Route::get('/bookings/export/excel', [BookingVerificationController::class, 'exportExcel'])->name('bookings.export-excel');
         Route::get('/bookings/{booking}', [BookingVerificationController::class, 'show'])->name('bookings.show');
         Route::post('/bookings/{booking}/approve', [BookingVerificationController::class, 'approve'])->name('bookings.approve');
         Route::post('/bookings/{booking}/reject', [BookingVerificationController::class, 'reject'])->name('bookings.reject');

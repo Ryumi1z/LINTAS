@@ -56,8 +56,12 @@
                         </div>
                     </div>
 
-                    <div>
+                    <div class="flex items-center gap-2.5">
                         @if ($booking->status === 'approved')
+                            <a href="{{ route('public.booking.pdf', $booking->booking_code) }}"
+                               class="inline-flex items-center rounded-md bg-[#09090B] px-3 py-1.5 text-xs font-medium text-[#FFFFFF] hover:bg-[#27272A] transition-colors">
+                                Unduh Bukti PDF
+                            </a>
                             <span class="inline-flex items-center rounded px-3 py-1 text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 Disetujui (Approved)
                             </span>

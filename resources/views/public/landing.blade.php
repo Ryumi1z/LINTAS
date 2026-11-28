@@ -62,7 +62,7 @@
                 <div class="text-xs font-mono text-[#71717A]">01</div>
                 <h3 class="text-sm font-semibold text-[#09090B] mt-2">Pengajuan Daring</h3>
                 <p class="text-xs text-[#52525B] mt-1.5 leading-relaxed">
-                    Pilih mode Studi Banding (minimal H-7 &amp; surat PDF) atau Tamu Umum, lalu pilih sesi yang tersedia.
+                    Pilih mode Studi Banding (minimal H-3 &amp; surat PDF) atau Tamu Umum, lalu pilih sesi yang tersedia.
                 </p>
             </div>
             <div class="bg-[#FFFFFF] p-6">

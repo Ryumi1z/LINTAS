@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') — LINTAS SMK Wikrama Bogor</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/logo-wikrama.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -27,9 +28,12 @@
         <aside class="w-[240px] shrink-0 bg-[#FFFFFF] border-r border-[#E4E4E7] flex flex-col justify-between fixed inset-y-0 left-0 z-20">
             <div>
                 {{-- Brand --}}
-                <div class="px-5 py-5 border-b border-[#E4E4E7]">
-                    <div class="text-sm font-semibold tracking-tight text-[#09090B]">LINTAS</div>
-                    <div class="text-xs text-[#71717A] mt-0.5">SMK Wikrama Bogor</div>
+                <div class="px-5 py-5 border-b border-[#E4E4E7] flex items-center gap-2.5">
+                    <img src="{{ asset('images/logo-wikrama.png') }}" alt="Logo SMK Wikrama Bogor" class="h-7 w-7 shrink-0">
+                    <div>
+                        <div class="text-sm font-semibold tracking-tight text-[#09090B]">LINTAS</div>
+                        <div class="text-xs text-[#71717A] mt-0.5">SMK Wikrama Bogor</div>
+                    </div>
                 </div>
 
                 {{-- Navigation --}}

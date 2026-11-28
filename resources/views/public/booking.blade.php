@@ -36,7 +36,7 @@
                                {{ old('visit_type', 'studi_banding') === 'studi_banding' ? 'checked' : '' }}>
                         <div class="rounded-md border border-[#E4E4E7] bg-[#FFFFFF] p-4 peer-checked:border-[#09090B] peer-checked:bg-[#FAFAFA] transition-colors">
                             <div class="text-sm font-semibold text-[#09090B]">Studi Banding</div>
-                            <div class="text-xs text-[#71717A] mt-1">Instansi / Sekolah / Industri. Wajib H-7, pilih topik, &amp; surat PDF.</div>
+                            <div class="text-xs text-[#71717A] mt-1">Instansi / Sekolah / Industri. Wajib H-3, pilih topik, &amp; surat PDF.</div>
                         </div>
                     </label>
 
@@ -45,7 +45,7 @@
                                {{ old('visit_type') === 'tamu_umum' ? 'checked' : '' }}>
                         <div class="rounded-md border border-[#E4E4E7] bg-[#FFFFFF] p-4 peer-checked:border-[#09090B] peer-checked:bg-[#FAFAFA] transition-colors">
                             <div class="text-sm font-semibold text-[#09090B]">Tamu Umum</div>
-                            <div class="text-xs text-[#71717A] mt-1">Orang Tua Wali / Alumni / Pihak Luar. Tanpa syarat H-7 &amp; PDF opsional.</div>
+                            <div class="text-xs text-[#71717A] mt-1">Orang Tua Wali / Alumni / Pihak Luar. Tanpa syarat H-3 &amp; PDF opsional.</div>
                         </div>
                     </label>
                 </div>
@@ -153,7 +153,7 @@
                     </label>
                     <input id="visit_date" name="visit_date" type="date" value="{{ old('visit_date') }}" required
                            class="w-full rounded-md border border-[#E4E4E7] bg-[#FFFFFF] px-3 py-2 text-sm font-mono text-[#09090B] focus:border-[#09090B] focus:outline-none">
-                    <p id="date-hint" class="text-[11px] text-[#71717A] mt-1">Minimal H-7 dari hari ini ({{ $minStudiBandingDate }}).</p>
+                    <p id="date-hint" class="text-[11px] text-[#71717A] mt-1">Minimal H-3 dari hari ini ({{ $minStudiBandingDate }}).</p>
                 </div>
 
                 <div>
@@ -226,7 +226,7 @@
                     secStudi.classList.remove('hidden');
                     secTamu.classList.add('hidden');
                     visitDateInput.min = minStudiBanding;
-                    dateHint.textContent = `Minimal H-7 dari hari ini (${minStudiBanding}).`;
+                    dateHint.textContent = `Minimal H-3 dari hari ini (${minStudiBanding}).`;
                     pdfMark.classList.remove('hidden');
                 } else {
                     secStudi.classList.add('hidden');

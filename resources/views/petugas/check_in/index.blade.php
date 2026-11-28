@@ -6,8 +6,13 @@
 
 @section('content')
     <form method="GET" action="{{ route('petugas.check-in.index') }}" class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-md p-5 mb-5 flex flex-wrap items-end gap-4">
+        <div class="flex-1 min-w-[200px]">
+            <label for="q" class="block text-[11px] font-medium uppercase tracking-wider text-[#71717A] mb-1">Cari Kode / Instansi / PIC</label>
+            <input id="q" name="q" type="text" value="{{ $search ?? '' }}" placeholder="LNT-... atau nama instansi"
+                   class="w-full rounded-md border border-[#E4E4E7] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#09090B]">
+        </div>
         <div>
-            <label for="date" class="block text-[11px] font-medium uppercase tracking-wider text-[#71717A] mb-1">Tanggal Kunjungan</label>
+            <label for="date" class="block text-[11px] font-medium uppercase tracking-wider text-[#71717A] mb-1">Tanggal Kunjungan (Opsional)</label>
             <input id="date" name="date" type="date" value="{{ $date }}"
                    class="rounded-md border border-[#E4E4E7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-mono text-[#09090B]">
         </div>
@@ -24,6 +29,12 @@
                 class="rounded-md bg-[#09090B] px-4 py-1.5 text-xs font-medium text-[#FFFFFF] hover:bg-[#27272A] cursor-pointer">
             Tampilkan
         </button>
+        @if ($date !== '' || ($search ?? '') !== '' || $checkStatus !== 'all')
+            <a href="{{ route('petugas.check-in.index') }}"
+               class="rounded-md border border-[#E4E4E7] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#09090B] hover:bg-[#FAFAFA]">
+                Reset
+            </a>
+        @endif
     </form>
 
     <div class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-md overflow-hidden">
@@ -42,7 +53,8 @@
                     <tr class="hover:bg-[#FAFAFA]">
                         <td class="px-5 py-3.5 align-top">
                             <div class="font-mono text-xs font-medium text-[#09090B]">{{ $booking->booking_code }}</div>
-                            <div class="text-xs text-[#71717A] mt-0.5">{{ $booking->visitSession?->session_name }}</div>
+                            <div class="text-xs font-mono text-[#52525B] mt-0.5">{{ $booking->visit_date?->format('d/m/Y') }}</div>
+                            <div class="text-xs text-[#71717A]">{{ $booking->visitSession?->session_name }}</div>
                         </td>
                         <td class="px-5 py-3.5 align-top">
                             <div class="font-medium text-[#09090B]">{{ $booking->institution_name }}</div>
