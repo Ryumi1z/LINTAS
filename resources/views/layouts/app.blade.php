@@ -38,13 +38,29 @@
                         <div class="px-2.5 mb-1.5 text-[11px] font-medium uppercase tracking-wider text-[#71717A]">
                             Utama
                         </div>
-                        <a href="{{ route('admin.dashboard') }}"
-                           class="flex items-center px-2.5 py-2 text-sm rounded-md transition-colors {{ request()->routeIs('admin.dashboard') ? 'bg-[#09090B] text-[#FFFFFF] font-medium' : 'text-[#52525B] hover:bg-[#FAFAFA] hover:text-[#09090B]' }}">
+                        <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('petugas.dashboard') }}"
+                           class="flex items-center px-2.5 py-2 text-sm rounded-md transition-colors {{ request()->routeIs('*.dashboard') ? 'bg-[#09090B] text-[#FFFFFF] font-medium' : 'text-[#52525B] hover:bg-[#FAFAFA] hover:text-[#09090B]' }}">
                             Dashboard
                         </a>
                     </div>
 
                     @if (auth()->user()->role === 'admin')
+                        <div>
+                            <div class="px-2.5 mb-1.5 text-[11px] font-medium uppercase tracking-wider text-[#71717A]">
+                                Operasional Kunjungan
+                            </div>
+                            <div class="space-y-0.5">
+                                <a href="{{ route('admin.bookings.index') }}"
+                                   class="flex items-center px-2.5 py-2 text-sm rounded-md transition-colors {{ request()->routeIs('admin.bookings.*') ? 'bg-[#09090B] text-[#FFFFFF] font-medium' : 'text-[#52525B] hover:bg-[#FAFAFA] hover:text-[#09090B]' }}">
+                                    Antrean Pengajuan
+                                </a>
+                                <a href="{{ route('admin.history.index') }}"
+                                   class="flex items-center px-2.5 py-2 text-sm rounded-md transition-colors {{ request()->routeIs('admin.history.*') ? 'bg-[#09090B] text-[#FFFFFF] font-medium' : 'text-[#52525B] hover:bg-[#FAFAFA] hover:text-[#09090B]' }}">
+                                    Riwayat &amp; Log Status
+                                </a>
+                            </div>
+                        </div>
+
                         <div>
                             <div class="px-2.5 mb-1.5 text-[11px] font-medium uppercase tracking-wider text-[#71717A]">
                                 Master Data
@@ -67,6 +83,18 @@
                                     Tanggal Blokir
                                 </a>
                             </div>
+                        </div>
+                    @endif
+
+                    @if (auth()->user()->role === 'petugas')
+                        <div>
+                            <div class="px-2.5 mb-1.5 text-[11px] font-medium uppercase tracking-wider text-[#71717A]">
+                                Operasional Tamu
+                            </div>
+                            <a href="{{ route('petugas.check-in.index') }}"
+                               class="flex items-center px-2.5 py-2 text-sm rounded-md transition-colors {{ request()->routeIs('petugas.check-in.*') ? 'bg-[#09090B] text-[#FFFFFF] font-medium' : 'text-[#52525B] hover:bg-[#FAFAFA] hover:text-[#09090B]' }}">
+                                Check-in &amp; Kalung Tamu
+                            </a>
                         </div>
                     @endif
                 </nav>
@@ -136,5 +164,6 @@
             </main>
         </div>
     </div>
+    @stack('scripts')
 </body>
 </html>
