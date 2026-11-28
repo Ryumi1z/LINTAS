@@ -5,22 +5,18 @@ use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\TopicController;
 use App\Http\Controllers\Admin\VisitSessionController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Public\BookingController;
+use App\Http\Controllers\Public\LandingController;
 use App\Models\BlockedDate;
 use App\Models\Location;
 use App\Models\Topic;
 use App\Models\VisitSession;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    if (Auth::check()) {
-        return Auth::user()->role === 'admin'
-            ? redirect()->route('admin.dashboard')
-            : redirect()->route('petugas.dashboard');
-    }
-
-    return redirect()->route('login');
-});
+Route::get('/', [LandingController::class, 'index'])->name('public.landing');
+Route::get('/ajukan', [BookingController::class, 'create'])->name('public.booking.create');
+Route::post('/ajukan', [BookingController::class, 'store'])->name('public.booking.store');
+Route::get('/cek-status', [BookingController::class, 'track'])->name('public.track');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
