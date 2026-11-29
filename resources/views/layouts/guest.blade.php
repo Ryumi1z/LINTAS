@@ -44,7 +44,28 @@
         html { scroll-behavior: smooth; }
         body { -webkit-font-smoothing: antialiased; }
 
-        /* ── Dot grid hero background ── */
+        /* ── Hero Building Background with Scrim Gradient ── */
+        .hero-building {
+            position: relative;
+            background-color: #0B1120;
+            background-image: 
+                linear-gradient(90deg, rgba(9, 14, 26, 0.88) 0%, rgba(9, 14, 26, 0.78) 42%, rgba(11, 20, 36, 0.52) 80%, rgba(9, 14, 26, 0.65) 100%),
+                linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, transparent 40%, rgba(248, 250, 252, 0.95) 96%, #F8FAFC 100%),
+                url('{{ asset('images/mewah.png') }}');
+            background-size: cover;
+            background-position: center right;
+            background-repeat: no-repeat;
+        }
+
+        /* ── Text Shadow for High Contrast over Photography ── */
+        .hero-text-shadow {
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65), 0 1px 3px rgba(0, 0, 0, 0.8);
+        }
+        .hero-subtext-shadow {
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+        }
+
+        /* ── Dot grid hero background (fallback/subtle) ── */
         .hero-mesh {
             background-color: #F8FAFC;
             background-image:
@@ -120,7 +141,7 @@
 <body class="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans flex flex-col">
 
     {{-- Topbar --}}
-    <header class="bg-[#FFFFFF] border-b border-[#E2E8F0] sticky top-0 z-50 backdrop-blur-sm">
+    <header class="bg-[#FFFFFF]/95 border-b border-[#E2E8F0]/80 sticky top-0 z-50 backdrop-blur-md shadow-xs transition-colors">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <a href="{{ route('public.landing') }}" class="flex items-center gap-2.5 group">
                 <img src="{{ asset('images/logo-wikrama.png') }}" alt="Logo SMK Wikrama Bogor" class="h-8 w-8 object-contain transition-transform duration-200 group-hover:scale-105">

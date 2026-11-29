@@ -5,33 +5,33 @@
 @section('content')
 
     {{-- ══════════════════ HERO ══════════════════ --}}
-    <section class="hero-mesh border-b border-[#E2E8F0]">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <section class="hero-building border-b border-[#E2E8F0] overflow-hidden">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
 
             {{-- Left: Headline --}}
             <div class="lg:col-span-7">
-                <div class="reveal-up inline-flex items-center gap-2 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#059669] mb-5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[#059669] animate-pulse"></span>
+                <div class="reveal-up inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-300 backdrop-blur-md shadow-sm mb-5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-xs"></span>
                     SMK Wikrama Bogor
                 </div>
-                <h1 class="reveal-up text-4xl sm:text-5xl font-bold tracking-tight text-[#0F172A] leading-[1.1]" data-delay="100">
+                <h1 class="reveal-up text-4xl sm:text-5xl font-bold tracking-tight text-white leading-[1.15] hero-text-shadow" data-delay="100">
                     Layanan Integrasi<br>
-                    <span class="text-[#059669]">Tamu &amp; Studi</span><br>
+                    <span class="text-emerald-400">Tamu &amp; Studi</span><br>
                     Banding Terjadwal.
                 </h1>
-                <p class="reveal-up mt-5 text-base text-[#475569] max-w-xl leading-relaxed" data-delay="200">
+                <p class="reveal-up mt-5 text-base sm:text-lg text-slate-200 max-w-xl leading-relaxed hero-subtext-shadow font-normal" data-delay="200">
                     Ajukan kunjungan studi banding instansi atau keperluan tamu umum secara daring tanpa perlu membuat akun.
-                    Pantau persetujuan hanya dengan <span class="font-semibold text-[#0F172A]">Kode Booking</span> unik Anda.
+                    Pantau persetujuan hanya dengan <span class="font-semibold text-white underline decoration-emerald-400/60 underline-offset-4">Kode Booking</span> unik Anda.
                 </p>
 
-                <div class="reveal-up mt-8 flex flex-wrap items-center gap-3" data-delay="300">
-                    <a href="{{ route('public.booking.create') }}" class="btn-primary">
+                <div class="reveal-up mt-8 flex flex-wrap items-center gap-3.5" data-delay="300">
+                    <a href="{{ route('public.booking.create') }}" class="btn-primary !bg-emerald-600 hover:!bg-emerald-500 !text-white !border !border-emerald-400/40 !shadow-lg !shadow-emerald-950/40">
                         Ajukan Kunjungan Baru
                         <svg class="w-4 h-4 ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
                         </svg>
                     </a>
-                    <a href="#topik-rute" class="btn-secondary">
+                    <a href="#topik-rute" class="btn-secondary !bg-slate-900/80 hover:!bg-slate-900 !text-white !border-white/25 backdrop-blur-md !shadow-md">
                         Lihat Topik &amp; Rute
                     </a>
                 </div>
@@ -39,23 +39,27 @@
 
             {{-- Right: Quick Track --}}
             <div class="lg:col-span-5 reveal-up" data-delay="200">
-                <div class="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm card-lift">
-                    <div class="flex items-center gap-2 mb-1">
-                        <svg class="w-4 h-4 text-[#059669]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                        <h2 class="text-sm font-semibold text-[#0F172A]">Pelacakan Kode Booking</h2>
+                <div class="bg-white/95 backdrop-blur-md border border-white/60 rounded-2xl p-6 sm:p-7 shadow-2xl card-lift ring-1 ring-black/5">
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-sm font-bold text-[#0F172A] tracking-tight">Pelacakan Kode Booking</h2>
                     </div>
-                    <p class="text-xs text-[#64748B] mb-4">
-                        Contoh: <span class="font-mono text-[#0F172A] bg-[#F1F5F9] px-1.5 py-0.5 rounded">LNT-{{ date('Ymd') }}-001</span>
+                    <p class="text-xs text-[#64748B] mb-4.5 leading-relaxed">
+                        Masukkan kode booking (contoh: <span class="font-mono font-semibold text-[#0F172A] bg-[#F1F5F9] px-1.5 py-0.5 rounded border border-[#E2E8F0]">LNT-{{ date('Ymd') }}-001</span>) untuk memantau status secara instan.
                     </p>
-                    <form method="GET" action="{{ route('public.track') }}" class="space-y-3">
-                        <input
-                            type="text" name="code" required
-                            placeholder="LNT-YYYYMMDD-XXX"
-                            class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm font-mono uppercase text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/10 outline-none transition"
-                        >
-                        <button type="submit" class="btn-primary w-full !justify-center bg-[#059669] hover:bg-[#047857]">
+                    <form method="GET" action="{{ route('public.track') }}" class="space-y-3.5">
+                        <div>
+                            <input
+                                type="text" name="code" required
+                                placeholder="LNT-YYYYMMDD-XXX"
+                                class="w-full rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm font-mono uppercase text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#059669] focus:ring-3 focus:ring-[#059669]/15 outline-none transition shadow-xs"
+                            >
+                        </div>
+                        <button type="submit" class="btn-primary w-full !justify-center !bg-[#059669] hover:!bg-[#047857] !shadow-md !shadow-emerald-900/20 !font-semibold">
                             Cek Status Kunjungan
                         </button>
                     </form>
