@@ -6,33 +6,38 @@
 
 @section('header_actions')
     <a href="{{ route('admin.blocked-dates.create') }}"
-       class="inline-flex items-center rounded-md bg-[#09090B] px-3.5 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-[#27272A] transition-colors">
-        + Tambah Tanggal Blokir
+       class="inline-flex items-center gap-1.5 rounded-xl bg-[#059669] hover:bg-[#047857] px-4 py-2 text-xs font-semibold text-white transition-colors">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+        Tambah Tanggal Blokir
     </a>
 @endsection
 
 @section('content')
-    <div class="bg-[#FFFFFF] border border-[#E4E4E7] rounded-md overflow-hidden">
+    <div class="bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-sm">
         <table class="w-full text-left border-collapse">
             <thead>
-                <tr class="border-b border-[#E4E4E7] bg-[#FAFAFA] text-[11px] font-medium uppercase tracking-wider text-[#71717A]">
-                    <th class="px-5 py-3">Tanggal</th>
-                    <th class="px-5 py-3">Alasan / Agenda</th>
-                    <th class="px-5 py-3">Dibuat Oleh</th>
-                    <th class="px-5 py-3 text-right">Aksi</th>
+                <tr class="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-widest text-[#64748B]">
+                    <th class="px-5 py-3.5">Tanggal</th>
+                    <th class="px-5 py-3.5">Alasan / Agenda</th>
+                    <th class="px-5 py-3.5">Dibuat Oleh</th>
+                    <th class="px-5 py-3.5 text-right">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-[#E4E4E7] text-sm">
+            <tbody class="divide-y divide-[#E2E8F0] text-sm">
                 @forelse ($blockedDates as $item)
-                    <tr class="hover:bg-[#FAFAFA]">
-                        <td class="px-5 py-3.5 font-mono tabular-nums font-medium text-[#09090B]">
-                            {{ $item->blocked_date->format('Y-m-d') }}
+                    <tr class="hover:bg-[#F8FAFC] transition-colors">
+                        <td class="px-5 py-4 font-mono tabular-nums font-bold text-[#0F172A]">
+                            <span class="inline-flex items-center rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-2.5 py-1 text-xs text-[#991B1B]">
+                                {{ $item->blocked_date->format('Y-m-d') }}
+                            </span>
                         </td>
-                        <td class="px-5 py-3.5 text-[#52525B]">{{ $item->reason }}</td>
-                        <td class="px-5 py-3.5 text-[#71717A]">{{ $item->creator?->name ?? '—' }}</td>
-                        <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-2">
+                        <td class="px-5 py-4 text-[#475569]">{{ $item->reason }}</td>
+                        <td class="px-5 py-4 text-xs text-[#64748B]">{{ $item->creator?->name ?? '—' }}</td>
+                        <td class="px-5 py-4 text-right whitespace-nowrap space-x-1.5">
                             <a href="{{ route('admin.blocked-dates.edit', $item) }}"
-                               class="inline-flex items-center rounded-md border border-[#E4E4E7] bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-[#09090B] hover:bg-[#FAFAFA]">
+                               class="inline-flex items-center rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#0F172A] hover:bg-[#F1F5F9] transition-colors">
                                 Edit
                             </a>
                             <form method="POST" action="{{ route('admin.blocked-dates.destroy', $item) }}" class="inline"
@@ -40,7 +45,7 @@
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
-                                        class="inline-flex items-center rounded-md border border-red-200 bg-[#FFFFFF] px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-50 cursor-pointer">
+                                        class="inline-flex items-center rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1 text-xs font-medium text-[#991B1B] hover:bg-[#FEE2E2] cursor-pointer transition-colors">
                                     Hapus
                                 </button>
                             </form>
@@ -48,7 +53,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="px-5 py-8 text-center text-sm text-[#71717A]">
+                        <td colspan="4" class="px-5 py-12 text-center text-sm text-[#64748B]">
                             Belum ada tanggal yang diblokir.
                         </td>
                     </tr>
