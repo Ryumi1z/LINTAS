@@ -13,14 +13,20 @@
     <style>
         body { -webkit-font-smoothing: antialiased; }
         .left-panel-bg {
-            background: linear-gradient(145deg, #0F172A 0%, #064E3B 60%, #0F172A 100%);
+            background-color: #0F172A;
+            background-image:
+                linear-gradient(180deg, rgba(9, 13, 22, 0.90) 0%, rgba(9, 13, 22, 0.40) 45%, rgba(9, 13, 22, 0.92) 100%),
+                url('{{ asset('images/login.jpg') }}');
+            background-size: cover;
+            background-position: center bottom;
+            background-repeat: no-repeat;
             position: relative; overflow: hidden;
         }
-        .left-panel-bg::before {
-            content: ''; position: absolute; inset: 0;
-            background-image: radial-gradient(circle at 30% 50%, rgba(16,185,129,0.12) 0px, transparent 60%),
-                              radial-gradient(#1E293B 1px, transparent 1px);
-            background-size: 100% 100%, 28px 28px;
+        .hero-text-shadow {
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+        .hero-subtext-shadow {
+            text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
         }
         .login-card {
             opacity: 0;
@@ -54,35 +60,36 @@
 </head>
 <body class="min-h-screen font-sans text-[#0F172A] flex">
 
-    {{-- LEFT PANEL: Brand --}}
-    <div class="hidden lg:flex lg:w-5/12 xl:w-1/2 left-panel-bg flex-col justify-between p-12 relative z-10">
+    {{-- LEFT PANEL: Brand with Photo Background --}}
+    <div class="hidden lg:flex lg:w-5/12 xl:w-1/2 left-panel-bg flex-col justify-between p-10 xl:p-12 relative z-10">
         <div>
-            <div class="flex items-center gap-3 mb-12">
-                <img src="{{ asset('images/logo-wikrama.png') }}" alt="Logo SMK Wikrama Bogor" class="h-10 w-10 object-contain">
-                <span class="text-white text-lg font-semibold tracking-tight">LINTAS</span>
+            <div class="flex items-center gap-3 mb-10 drop-shadow-md">
+                <img src="{{ asset('images/logo-wikrama.png') }}" alt="Logo SMK Wikrama Bogor" class="h-10 w-10 object-contain drop-shadow-sm">
+                <span class="text-white text-lg font-bold tracking-tight drop-shadow-sm">LINTAS</span>
             </div>
-            <h1 class="text-3xl xl:text-4xl font-bold text-white leading-tight tracking-tight">
+            <h1 class="text-3xl xl:text-4xl font-bold text-white leading-tight tracking-tight hero-text-shadow">
                 Layanan Integrasi<br>
                 <span class="text-emerald-400">Tamu &amp; Studi</span><br>
                 Banding Terjadwal.
             </h1>
-            <p class="text-slate-400 text-sm mt-5 leading-relaxed max-w-sm">
+            <p class="text-slate-200 text-sm mt-5 leading-relaxed max-w-sm hero-subtext-shadow font-normal">
                 Portal internal untuk Admin Humas dan Petugas Resepsionis SMK Wikrama Bogor dalam mengelola kunjungan secara efisien.
             </p>
         </div>
 
+        {{-- 3 Feature Points (Tanpa Card) --}}
         <div class="space-y-3">
-            <div class="flex items-center gap-3 text-xs text-slate-400">
-                <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></div>
-                Verifikasi pengajuan kunjungan secara transaksional
+            <div class="flex items-center gap-3 text-xs text-slate-200 hero-subtext-shadow">
+                <div class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0 shadow-sm"></div>
+                <span>Verifikasi pengajuan kunjungan secara transaksional</span>
             </div>
-            <div class="flex items-center gap-3 text-xs text-slate-400">
-                <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></div>
-                Check-in &amp; kalung identitas tamu berbasis kode unik
+            <div class="flex items-center gap-3 text-xs text-slate-200 hero-subtext-shadow">
+                <div class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0 shadow-sm"></div>
+                <span>Check-in &amp; kalung identitas tamu berbasis kode unik</span>
             </div>
-            <div class="flex items-center gap-3 text-xs text-slate-400">
-                <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0"></div>
-                Riwayat kunjungan &amp; ekspor rekap Excel / PDF
+            <div class="flex items-center gap-3 text-xs text-slate-200 hero-subtext-shadow">
+                <div class="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0 shadow-sm"></div>
+                <span>Riwayat kunjungan &amp; ekspor rekap Excel / PDF</span>
             </div>
         </div>
     </div>
