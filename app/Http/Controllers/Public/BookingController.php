@@ -140,9 +140,7 @@ class BookingController extends Controller
             return $booking;
         });
 
-        return redirect()
-            ->route('public.track', ['code' => $booking->booking_code])
-            ->with('just_submitted', true);
+        return redirect()->route('public.track', ['code' => $booking->booking_code])->with('just_submitted', true);
     }
 
     public function track(Request $request): View

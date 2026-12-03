@@ -40,8 +40,7 @@ class BlockedDateController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.blocked-dates.index')
-            ->with('success', 'Tanggal blokir berhasil ditambahkan.');
+            ->route('admin.blocked-dates.index')->with('success', 'Tanggal blokir berhasil ditambahkan.');
     }
 
     public function edit(BlockedDate $blockedDate): View
@@ -66,8 +65,7 @@ class BlockedDateController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.blocked-dates.index')
-            ->with('success', 'Tanggal blokir berhasil diperbarui.');
+            ->route('admin.blocked-dates.index')->with('success', 'Tanggal blokir berhasil diperbarui.');
     }
 
     public function destroy(BlockedDate $blockedDate): RedirectResponse
