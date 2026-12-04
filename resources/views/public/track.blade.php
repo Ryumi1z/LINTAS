@@ -27,17 +27,38 @@
             </button>
         </form>
 
-        {{-- Just Submitted --}}
-        @if (session('just_submitted') && $booking)
-            <div class="mb-6 reveal-up rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] p-5 flex items-start gap-3">
-                <svg class="w-5 h-5 text-[#059669] flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd"/>
-                </svg>
-                <div>
-                    <div class="text-sm font-bold text-[#065F46]">Pengajuan Berhasil Dikirim!</div>
-                    <p class="text-xs text-[#065F46] mt-1">
-                        Simpan Kode Booking di bawah untuk memantau status persetujuan dari Tim Humas SMK Wikrama Bogor.
-                    </p>
+        @if (session('booking_created') && $booking)
+            <div id="booking-code-modal"
+                 class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4"
+                 role="dialog" aria-modal="true" aria-labelledby="booking-code-modal-title">
+                <div class="max-w-md w-full rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 text-center space-y-4">
+                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                        <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m0 3h.008v.008H12v-.008zM10.29 3.86 1.82 18.14A2 2 0 003.54 21h16.92a2 2 0 001.72-2.86L13.71 3.86a2 2 0 00-3.42 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 id="booking-code-modal-title" class="text-lg font-bold leading-snug text-slate-900">
+                            Pengajuan Berhasil! Wajib Simpan Kode Booking Anda
+                        </h2>
+                        <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                            Kode ini adalah satu-satunya kunci untuk melacak status verifikasi dan mengunduh Bukti Booking PDF Anda.
+                        </p>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 bg-slate-100 py-3 px-4 font-mono text-xl font-bold tracking-wider text-slate-900">
+                        {{ $booking->booking_code }}
+                    </div>
+                    <p id="modal-copy-feedback" class="min-h-[1.25rem] text-xs text-red-600" role="status" aria-live="polite"></p>
+                    <div class="space-y-2">
+                        <button id="copy-booking-code-modal" type="button"
+                                class="w-full rounded-xl bg-[#059669] px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-[#047857]">
+                            Salin Kode Booking
+                        </button>
+                        <button id="continue-to-booking-status" type="button" disabled
+                                class="w-full cursor-not-allowed rounded-xl bg-slate-200 px-4 py-3 text-sm font-semibold text-slate-400 transition-colors">
+                            Lanjut ke Halaman Status (Salin Kode Dulu)
+                        </button>
+                    </div>
                 </div>
             </div>
         @endif
@@ -59,6 +80,28 @@
 
         {{-- Booking Found --}}
         @if ($booking)
+            @if (session('booking_created'))
+                <div id="booking-code-reminder"
+                     class="mb-4 hidden flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                     role="status" aria-live="polite">
+                    <div class="flex items-start gap-2.5 text-sm text-amber-900">
+                        <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m0 3h.008v.008H12v-.008zM10.29 3.86 1.82 18.14A2 2 0 003.54 21h16.92a2 2 0 001.72-2.86L13.71 3.86a2 2 0 00-3.42 0z"/>
+                        </svg>
+                        <p>
+                            Jangan lupa simpan Kode Booking
+                            <span class="font-mono font-bold">{{ $booking->booking_code }}</span>
+                            sebelum menutup halaman ini.
+                        </p>
+                    </div>
+                    <button id="copy-booking-code-again" type="button"
+                            class="shrink-0 rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-bold text-amber-900 transition-colors hover:bg-amber-100">
+                        Salin Ulang
+                    </button>
+                    <span id="reminder-copy-feedback" class="sr-only" role="status" aria-live="polite"></span>
+                </div>
+            @endif
+
             <div class="reveal-up bg-white border border-[#E2E8F0] rounded-2xl overflow-hidden shadow-sm">
 
                 {{-- Status Header --}}
@@ -84,7 +127,7 @@
                             <div class="text-[11px] uppercase tracking-widest text-[#64748B] font-semibold">Kode Booking</div>
                             <div class="flex items-center gap-2 mt-0.5">
                                 <span id="booking-code-text" class="text-base font-bold font-mono text-[#0F172A]">{{ $booking->booking_code }}</span>
-                                <button type="button" onclick="copyBookingCode()"
+                                <button type="button" onclick="copyBookingCode(this)"
                                         class="rounded-lg border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#475569] hover:bg-[#F1F5F9] cursor-pointer transition-colors">
                                     Salin
                                 </button>
@@ -245,17 +288,130 @@
             </div>
 
             <script>
-                function copyBookingCode() {
-                    const code = document.getElementById('booking-code-text').innerText.trim();
-                    navigator.clipboard.writeText(code).then(() => {
-                        const btn = event.target.closest('button');
-                        const orig = btn.textContent;
-                        btn.textContent = 'Tersalin!';
-                        btn.classList.add('bg-[#ECFDF5]', 'text-[#059669]', 'border-[#A7F3D0]');
-                        setTimeout(() => {
-                            btn.textContent = orig;
-                            btn.classList.remove('bg-[#ECFDF5]', 'text-[#059669]', 'border-[#A7F3D0]');
-                        }, 1500);
+                async function copyTextToClipboard(text) {
+                    if (navigator.clipboard?.writeText) {
+                        try {
+                            await navigator.clipboard.writeText(text);
+                            return;
+                        } catch (error) {
+                            // Fall back for local HTTP or denied clipboard permissions.
+                        }
+                    }
+
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.setAttribute('readonly', '');
+                    textarea.style.position = 'fixed';
+                    textarea.style.opacity = '0';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+
+                    const copied = document.execCommand('copy');
+                    textarea.remove();
+
+                    if (!copied) {
+                        throw new Error('Kode Booking tidak dapat disalin. Silakan salin secara manual.');
+                    }
+                }
+
+                async function copyBookingCode(button) {
+                    const code = document.getElementById('booking-code-text').textContent.trim();
+                    const originalText = button.textContent;
+
+                    try {
+                        await copyTextToClipboard(code);
+                        button.textContent = 'Tersalin ✓';
+                        button.classList.add('bg-[#ECFDF5]', 'text-[#059669]', 'border-[#A7F3D0]');
+                        window.setTimeout(() => {
+                            button.textContent = originalText;
+                            button.classList.remove('bg-[#ECFDF5]', 'text-[#059669]', 'border-[#A7F3D0]');
+                        }, 2000);
+                    } catch (error) {
+                        window.alert(error.message);
+                    }
+                }
+
+                const bookingCodeModal = document.getElementById('booking-code-modal');
+                const bookingCodeReminder = document.getElementById('booking-code-reminder');
+
+                if (bookingCodeModal && bookingCodeReminder) {
+                    const modalCopyButton = document.getElementById('copy-booking-code-modal');
+                    const continueButton = document.getElementById('continue-to-booking-status');
+                    const modalCopyFeedback = document.getElementById('modal-copy-feedback');
+                    const reminderCopyButton = document.getElementById('copy-booking-code-again');
+                    const reminderCopyFeedback = document.getElementById('reminder-copy-feedback');
+                    const bookingCode = @json($booking->booking_code);
+
+                    document.body.classList.add('overflow-hidden');
+                    modalCopyButton.focus();
+
+                    bookingCodeModal.addEventListener('keydown', function (event) {
+                        if (event.key === 'Escape') {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            return;
+                        }
+
+                        if (event.key === 'Tab') {
+                            const focusableButtons = Array.from(bookingCodeModal.querySelectorAll('button:not([disabled])'));
+                            const firstButton = focusableButtons[0];
+                            const lastButton = focusableButtons[focusableButtons.length - 1];
+
+                            if (event.shiftKey && document.activeElement === firstButton) {
+                                event.preventDefault();
+                                lastButton.focus();
+                            } else if (!event.shiftKey && document.activeElement === lastButton) {
+                                event.preventDefault();
+                                firstButton.focus();
+                            }
+                        }
+                    });
+
+                    modalCopyButton.addEventListener('click', async function () {
+                        modalCopyFeedback.textContent = '';
+
+                        try {
+                            await copyTextToClipboard(bookingCode);
+                            modalCopyButton.textContent = 'Kode Berhasil Tersalin ✓';
+                            modalCopyButton.classList.remove('bg-[#059669]', 'hover:bg-[#047857]');
+                            modalCopyButton.classList.add('bg-emerald-700');
+                            continueButton.disabled = false;
+                            continueButton.textContent = 'Lanjut ke Halaman Status';
+                            continueButton.classList.remove('cursor-not-allowed', 'bg-slate-200', 'text-slate-400');
+                            continueButton.classList.add('bg-slate-900', 'text-white', 'hover:bg-slate-800');
+                            continueButton.focus();
+                        } catch (error) {
+                            modalCopyFeedback.textContent = error.message;
+                        }
+                    });
+
+                    continueButton.addEventListener('click', function () {
+                        if (continueButton.disabled) {
+                            return;
+                        }
+
+                        bookingCodeModal.remove();
+                        bookingCodeReminder.classList.remove('hidden');
+                        bookingCodeReminder.classList.add('flex');
+                        document.body.classList.remove('overflow-hidden');
+                        reminderCopyButton.focus();
+                    });
+
+                    reminderCopyButton.addEventListener('click', async function () {
+                        const originalText = 'Salin Ulang';
+                        reminderCopyFeedback.textContent = '';
+
+                        try {
+                            await copyTextToClipboard(bookingCode);
+                            reminderCopyButton.textContent = 'Tersalin ✓';
+                            reminderCopyFeedback.textContent = 'Kode Booking berhasil disalin.';
+                            window.setTimeout(() => {
+                                reminderCopyButton.textContent = originalText;
+                                reminderCopyFeedback.textContent = '';
+                            }, 2000);
+                        } catch (error) {
+                            reminderCopyFeedback.textContent = error.message;
+                        }
                     });
                 }
             </script>

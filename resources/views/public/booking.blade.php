@@ -3,6 +3,106 @@
 @section('title', 'Ajukan Kunjungan')
 
 @section('content')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        .flatpickr-calendar.inline {
+            width: 100%;
+            max-width: 100%;
+            border: 1px solid #E2E8F0;
+            border-radius: 0.75rem;
+            box-shadow: none;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-rContainer,
+        .flatpickr-calendar.inline .flatpickr-days,
+        .flatpickr-calendar.inline .dayContainer {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-weekdaycontainer,
+        .flatpickr-calendar.inline .dayContainer {
+            display: grid !important;
+            grid-template-columns: repeat(7, 1fr) !important;
+            place-items: center !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-weekday {
+            width: 100%;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-day {
+            width: 36px;
+            height: 36px;
+            max-width: 36px;
+            line-height: 36px;
+            justify-self: center;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-months {
+            position: relative;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-month {
+            position: relative;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-current-month {
+            left: 12.5%;
+            width: 75%;
+            text-align: center;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-prev-month {
+            left: 0;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-next-month {
+            right: 0;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-day.today {
+            border-color: #059669;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-day.selected,
+        .flatpickr-calendar.inline .flatpickr-day.selected:hover {
+            background: #059669;
+            border-color: #059669;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-day.lintas-blocked-day {
+            background: #FEE2E2;
+            color: #B91C1C;
+            border-color: #FECACA;
+            cursor: not-allowed;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-day.lintas-full-booked-day {
+            background: #E2E8F0;
+            color: #94A3B8;
+            border-color: #CBD5E1;
+            cursor: not-allowed;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-day.lintas-booked-day {
+            background: #FEF3C7;
+            color: #92400E;
+            border-color: #FDE68A;
+        }
+
+        .flatpickr-calendar.inline .flatpickr-day.selected.lintas-booked-day {
+            background: #059669;
+            color: #FFFFFF;
+            border-color: #059669;
+        }
+    </style>
     <div class="max-w-3xl mx-auto px-4 sm:px-6 py-10">
 
         {{-- Page Header --}}
@@ -169,30 +269,61 @@
             {{-- ── Jadwal & Dokumen ── --}}
             <div class="pt-5 border-t border-[#E2E8F0]">
                 <div class="text-xs font-semibold uppercase tracking-wider text-[#475569] mb-4">Jadwal &amp; Dokumen</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                    <div class="space-y-2">
                         <label for="visit_date" class="{{ $labelCls }}">Tanggal Kunjungan <span class="text-red-500">*</span></label>
-                        <input id="visit_date" name="visit_date" type="date"
-                               value="{{ old('visit_date') }}" required
-                               class="{{ $inputCls }} font-mono">
-                        <p id="date-hint" class="text-[11px] text-[#64748B] mt-1.5">
-                            Minimal H-3 dari hari ini ({{ $minStudiBandingDate }}).
-                        </p>
+                        <div id="visit-date-calendar" class="rounded-xl border border-slate-200 bg-white p-4"></div>
+                        <input type="hidden" name="visit_date" id="visit_date" value="{{ old('visit_date') }}" required>
                     </div>
-                    <div>
-                        <label for="visit_session_id" class="{{ $labelCls }}">Sesi Kunjungan <span class="text-red-500">*</span></label>
-                        <select id="visit_session_id" name="visit_session_id" required class="{{ $inputCls }}">
-                            <option value="">— Pilih Sesi —</option>
-                            @foreach ($sessions as $session)
-                                <option value="{{ $session->id }}" {{ old('visit_session_id') == $session->id ? 'selected' : '' }}>
-                                    {{ $session->session_name }} ({{ substr($session->start_time, 0, 5) }} - {{ substr($session->end_time, 0, 5) }})
-                                </option>
-                            @endforeach
-                        </select>
+                    <div class="space-y-4">
+                        <div id="selected-date-card" class="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-sm text-emerald-900" aria-live="polite">
+                            <span class="font-semibold">Tanggal Terpilih:</span>
+                            <span id="selected-date-label">Silakan pilih tanggal pada kalender</span>
+                        </div>
+
+                        <div>
+                            <label for="visit_session_id" class="{{ $labelCls }}">Sesi Kunjungan <span class="text-red-500">*</span></label>
+                            <select id="visit_session_id" name="visit_session_id" required class="{{ $inputCls }} w-full">
+                                <option value="">— Pilih Sesi —</option>
+                                @foreach ($sessions as $session)
+                                    @php
+                                        $sessionLabel = $session->session_name . ' (' . substr($session->start_time, 0, 5) . ' - ' . substr($session->end_time, 0, 5) . ')';
+                                    @endphp
+                                    <option value="{{ $session->id }}"
+                                            data-max-quota="{{ $session->max_quota }}"
+                                            data-base-label="{{ $sessionLabel }}"
+                                            {{ old('visit_session_id') == $session->id ? 'selected' : '' }}>
+                                        {{ $sessionLabel }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-2.5 text-xs text-slate-600">
+                            <div class="flex items-center gap-2">
+                                <span class="h-3 w-3 shrink-0 rounded-full border border-emerald-600 bg-emerald-500"></span>
+                                Tanggal dipilih
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="h-3 w-3 shrink-0 rounded-full border border-amber-300 bg-amber-100"></span>
+                                Sebagian sesi terjadwal (masih tersedia)
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="h-3 w-3 shrink-0 rounded-full border border-red-300 bg-red-100"></span>
+                                Tanggal diblokir (tidak tersedia)
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="h-3 w-3 shrink-0 rounded-full border border-slate-300 bg-slate-200"></span>
+                                Kuota penuh atau di luar batas waktu pengajuan
+                            </div>
+                            <p id="date-hint" class="border-t border-slate-200 pt-2.5 text-slate-600">
+                                Minimal H-3 dari hari ini ({{ $minStudiBandingDate }}).
+                            </p>
+                        </div>
                     </div>
                 </div>
 
-                <div class="mt-4">
+                <div class="mt-5 w-full">
                     <label for="proposal_pdf" class="{{ $labelCls }}">
                         Surat Permohonan PDF (Maks 2MB)
                         <span id="pdf-required-mark" class="text-red-500">*</span>
@@ -238,37 +369,138 @@
         });
     @endphp
 
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
         (function () {
             const topicsData     = @json($topicsJson);
             const minStudiBanding = @json($minStudiBandingDate);
             const todayDate      = @json($todayDate);
+            const blockedDates   = @json($blockedDates);
+            const partialBookedDates = @json($partialBookedDates);
+            const fullBookedDates = @json($fullBookedDates);
+            const bookedCountsByDateSession = @json($bookedCountsByDateSession);
 
             const radios        = document.querySelectorAll('input[name="visit_type"]');
             const secStudi      = document.getElementById('section-studi-banding');
             const secTamu       = document.getElementById('section-tamu-umum');
             const visitDateInput= document.getElementById('visit_date');
             const dateHint      = document.getElementById('date-hint');
+            const selectedDateLabel = document.getElementById('selected-date-label');
+            const calendarContainer = document.getElementById('visit-date-calendar');
+            const visitSessionSelect = document.getElementById('visit_session_id');
+            const sessionOptions = Array.from(visitSessionSelect.options)
+                .filter(option => option.value !== '');
             const pdfMark       = document.getElementById('pdf-required-mark');
             const topicSelect   = document.getElementById('topic_id');
             const routeBox      = document.getElementById('route-preview-box');
             const routeDuration = document.getElementById('route-duration');
             const routeSteps    = document.getElementById('route-steps');
 
+            function updateSelectedDate(selectedDate) {
+                if (!selectedDate) {
+                    selectedDateLabel.textContent = 'Silakan pilih tanggal pada kalender';
+                    return;
+                }
+
+                selectedDateLabel.textContent = new Intl.DateTimeFormat('id-ID', {
+                    weekday: 'long',
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric',
+                }).format(selectedDate);
+            }
+
+            function updateSessionAvailability(selectedDate) {
+                const bookedCounts = selectedDate
+                    ? (bookedCountsByDateSession[selectedDate] || {})
+                    : {};
+
+                sessionOptions.forEach(option => {
+                    const maxQuota = Number(option.dataset.maxQuota);
+                    const bookedCount = Number(bookedCounts[option.value] || 0);
+                    const baseLabel = option.dataset.baseLabel;
+
+                    if (bookedCount >= maxQuota) {
+                        option.disabled = true;
+                        option.textContent = `${baseLabel} — Kuota Penuh`;
+
+                        if (option.selected) {
+                            visitSessionSelect.value = '';
+                        }
+
+                        return;
+                    }
+
+                    option.disabled = false;
+                    option.textContent = selectedDate
+                        ? `${baseLabel} — Tersedia (sisa ${maxQuota - bookedCount})`
+                        : baseLabel;
+                });
+            }
+
+            const selectedVisitType = document.querySelector('input[name="visit_type"]:checked')?.value || 'studi_banding';
+            const flatpickrInstance = flatpickr(visitDateInput, {
+                dateFormat: 'Y-m-d',
+                defaultDate: visitDateInput.value || null,
+                inline: true,
+                appendTo: calendarContainer,
+                minDate: selectedVisitType === 'studi_banding' ? minStudiBanding : todayDate,
+                disable: Array.from(new Set([...blockedDates, ...fullBookedDates])),
+                onDayCreate: function (_dateObject, _dateString, instance, dayElement) {
+                    const date = instance.formatDate(dayElement.dateObj, 'Y-m-d');
+
+                    if (blockedDates.includes(date)) {
+                        dayElement.classList.add('lintas-blocked-day');
+                        dayElement.title = 'Tanggal diblokir';
+                    } else if (fullBookedDates.includes(date)) {
+                        dayElement.classList.add('lintas-full-booked-day');
+                        dayElement.title = 'Kuota seluruh sesi pada tanggal ini sudah penuh';
+                    } else if (partialBookedDates.includes(date)) {
+                        dayElement.classList.add('lintas-booked-day');
+                        dayElement.title = 'Sebagian sesi terjadwal, sesi lain masih tersedia';
+                    }
+                },
+                onChange: function (selectedDates, _dateString, instance) {
+                    const selectedDate = selectedDates[0]
+                        ? instance.formatDate(selectedDates[0], 'Y-m-d')
+                        : null;
+
+                    updateSelectedDate(selectedDates[0] || null);
+                    updateSessionAvailability(selectedDate);
+                },
+            });
+            updateSelectedDate(flatpickrInstance.selectedDates[0] || null);
+            updateSessionAvailability(flatpickrInstance.selectedDates[0]
+                ? flatpickrInstance.formatDate(flatpickrInstance.selectedDates[0], 'Y-m-d')
+                : null);
+
             function syncMode() {
                 const selected = document.querySelector('input[name="visit_type"]:checked')?.value || 'studi_banding';
+                const minimumDate = selected === 'studi_banding' ? minStudiBanding : todayDate;
+                const previousDate = flatpickrInstance.selectedDates[0]
+                    ? flatpickrInstance.formatDate(flatpickrInstance.selectedDates[0], 'Y-m-d')
+                    : visitDateInput.value;
+
                 if (selected === 'studi_banding') {
                     secStudi.classList.remove('hidden');
                     secTamu.classList.add('hidden');
-                    visitDateInput.min = minStudiBanding;
                     dateHint.textContent = `Minimal H-3 dari hari ini (${minStudiBanding}).`;
                     pdfMark.classList.remove('hidden');
                 } else {
                     secStudi.classList.add('hidden');
                     secTamu.classList.remove('hidden');
-                    visitDateInput.min = todayDate;
                     dateHint.textContent = `Minimal hari ini (${todayDate}).`;
                     pdfMark.classList.add('hidden');
+                }
+
+                flatpickrInstance.set('minDate', minimumDate);
+
+                if (previousDate && (
+                    previousDate < minimumDate
+                    || blockedDates.includes(previousDate)
+                    || fullBookedDates.includes(previousDate)
+                )) {
+                    flatpickrInstance.clear();
                 }
             }
 

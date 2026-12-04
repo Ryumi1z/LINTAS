@@ -30,10 +30,55 @@ class BookingController extends Controller
             ->orderBy('start_time')
             ->get();
 
-        $minStudiBandingDate = now()->addDays(3)->toDateString();
         $todayDate = now()->toDateString();
+        $minStudiBandingDate = now()->addDays(3)->toDateString();
+        $totalDailyQuota = (int) $sessions->sum('max_quota');
+        $blockedDates = BlockedDate::query()
+            ->orderBy('blocked_date')
+            ->get(['blocked_date'])
+            ->map(fn (BlockedDate $blockedDate): string => $blockedDate->blocked_date->toDateString())
+            ->all();
+        $bookingCounts = VisitBooking::query()
+            ->selectRaw('visit_date, visit_session_id, COUNT(*) as booking_count')
+            ->whereIn('status', ['pending', 'approved'])
+            ->whereDate('visit_date', '>=', $todayDate)
+            ->whereIn('visit_session_id', $sessions->modelKeys())
+            ->groupBy('visit_date', 'visit_session_id')
+            ->orderBy('visit_date')
+            ->orderBy('visit_session_id')
+            ->get()
+            ->groupBy(fn (VisitBooking $visitBooking): string => $visitBooking->visit_date->toDateString());
+        $bookedCountsByDateSession = $bookingCounts
+            ->map(fn ($counts): array => $counts
+                ->mapWithKeys(fn (VisitBooking $visitBooking): array => [
+                    (string) $visitBooking->visit_session_id => (int) $visitBooking->booking_count,
+                ])
+                ->all())
+            ->all();
+        $dailyBookingTotals = $bookingCounts
+            ->map(fn ($counts): int => (int) $counts->sum('booking_count'));
+        $partialBookedDates = $dailyBookingTotals
+            ->filter(fn (int $count): bool => $count >= 1 && $count < $totalDailyQuota)
+            ->keys()
+            ->values()
+            ->all();
+        $fullBookedDates = $dailyBookingTotals
+            ->filter(fn (int $count): bool => $count >= $totalDailyQuota)
+            ->keys()
+            ->values()
+            ->all();
 
-        return view('public.booking', compact('topics', 'sessions', 'minStudiBandingDate', 'todayDate'));
+        return view('public.booking', compact(
+            'topics',
+            'sessions',
+            'minStudiBandingDate',
+            'todayDate',
+            'totalDailyQuota',
+            'blockedDates',
+            'partialBookedDates',
+            'fullBookedDates',
+            'bookedCountsByDateSession',
+        ));
     }
 
     public function store(Request $request): RedirectResponse
@@ -53,7 +98,7 @@ class BookingController extends Controller
         if ($visitType === 'studi_banding') {
             $minDate = now()->addDays(3)->toDateString();
             $rules['topic_id'] = ['required', 'exists:topics,id'];
-            $rules['visit_date'] = ['required', 'date', 'after_or_equal:' . $minDate];
+            $rules['visit_date'] = ['required', 'date', 'after_or_equal:'.$minDate];
             $rules['proposal_pdf'] = ['required', 'file', 'mimes:pdf', 'max:2048'];
         } else {
             $rules['topic_id'] = ['nullable', 'exists:topics,id'];
@@ -76,7 +121,7 @@ class BookingController extends Controller
         $blocked = BlockedDate::whereDate('blocked_date', $validated['visit_date'])->first();
         if ($blocked) {
             throw ValidationException::withMessages([
-                'visit_date' => 'Tanggal ' . $blocked->blocked_date->format('d/m/Y') . ' tidak tersedia: ' . $blocked->reason,
+                'visit_date' => 'Tanggal '.$blocked->blocked_date->format('d/m/Y').' tidak tersedia: '.$blocked->reason,
             ]);
         }
 
@@ -105,7 +150,7 @@ class BookingController extends Controller
 
             if ($bookedCount >= $session->max_quota) {
                 throw ValidationException::withMessages([
-                    'visit_session_id' => 'Kuota untuk sesi ' . $session->session_name . ' pada tanggal tersebut sudah penuh.',
+                    'visit_session_id' => 'Kuota untuk sesi '.$session->session_name.' pada tanggal tersebut sudah penuh.',
                 ]);
             }
 
@@ -140,7 +185,9 @@ class BookingController extends Controller
             return $booking;
         });
 
-        return redirect()->route('public.track', ['code' => $booking->booking_code])->with('just_submitted', true);
+        return redirect()
+            ->route('public.track', ['code' => $booking->booking_code])
+            ->with('booking_created', true);
     }
 
     public function track(Request $request): View
@@ -172,13 +219,13 @@ class BookingController extends Controller
         $pdf = Pdf::loadView('pdf.booking-proof', compact('booking'))
             ->setPaper('a4', 'portrait');
 
-        return $pdf->download('Bukti-Booking-' . $booking->booking_code . '.pdf');
+        return $pdf->download('Bukti-Booking-'.$booking->booking_code.'.pdf');
     }
 
     private function generateBookingCode(): string
     {
-        $prefix = 'LNT-' . now()->format('Ymd') . '-';
-        $latest = VisitBooking::where('booking_code', 'like', $prefix . '%')
+        $prefix = 'LNT-'.now()->format('Ymd').'-';
+        $latest = VisitBooking::where('booking_code', 'like', $prefix.'%')
             ->orderByDesc('id')
             ->value('booking_code');
 
@@ -188,6 +235,6 @@ class BookingController extends Controller
             $nextNumber = $lastSeq + 1;
         }
 
-        return $prefix . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
     }
 }
