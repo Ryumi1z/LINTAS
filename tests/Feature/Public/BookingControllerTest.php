@@ -64,6 +64,49 @@ class BookingControllerTest extends TestCase
         ], $response['bookedCountsByDateSession']);
     }
 
+    public function test_tamu_umum_accepts_valid_category_and_rejects_mismatched_category(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-01 09:00:00'));
+
+        $session = VisitSession::create([
+            'session_name' => 'Sesi Pagi',
+            'start_time' => '08:30',
+            'end_time' => '11:30',
+            'max_quota' => 2,
+            'is_active' => true,
+        ]);
+
+        $invalidResponse = $this->post('/ajukan', [
+            'visit_type' => 'tamu_umum',
+            'institution_name' => 'SMKN 1 Bogor',
+            'institution_category' => 'Sekolah (SD / SMP / SMA / SMK)',
+            'pic_name' => 'Budi',
+            'pic_phone' => '08123456789',
+            'participant_count' => 1,
+            'visit_date' => '2026-12-02',
+            'visit_session_id' => $session->id,
+        ]);
+
+        $invalidResponse->assertSessionHasErrors(['institution_category']);
+
+        $validResponse = $this->post('/ajukan', [
+            'visit_type' => 'tamu_umum',
+            'institution_name' => 'Orang Tua Siswa',
+            'institution_category' => 'Orang Tua / Wali Murid',
+            'pic_name' => 'Siti',
+            'pic_phone' => '08123456780',
+            'participant_count' => 1,
+            'visit_date' => '2026-12-02',
+            'visit_session_id' => $session->id,
+        ]);
+
+        $validResponse->assertRedirect();
+        $this->assertDatabaseHas('visit_bookings', [
+            'visit_type' => 'tamu_umum',
+            'institution_category' => 'Orang Tua / Wali Murid',
+        ]);
+    }
+
     private function createBooking(
         VisitSession $session,
         string $visitDate,

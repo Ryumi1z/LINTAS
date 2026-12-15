@@ -196,10 +196,13 @@
                     </div>
                     <div>
                         <label for="institution_category" class="{{ $labelCls }}">Kategori Tamu <span class="text-red-500">*</span></label>
-                        <input id="institution_category" name="institution_category" type="text"
-                               value="{{ old('institution_category') }}" required
-                               placeholder="Sekolah / Industri / Orang Tua / Alumni"
-                               class="{{ $inputCls }}">
+                        <select id="institution_category" name="institution_category" required
+                                class="{{ $inputCls }} @error('institution_category') border-red-400 focus:border-red-500 focus:ring-red-500/10 @enderror">
+                            <option value="">— Pilih Kategori Tamu —</option>
+                        </select>
+                        @error('institution_category')
+                            <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
                         <label for="pic_name" class="{{ $labelCls }}">Nama PIC / Penanggung Jawab <span class="text-red-500">*</span></label>
@@ -373,6 +376,8 @@
     <script>
         (function () {
             const topicsData     = @json($topicsJson);
+            const categoriesByType = @json($institutionCategories);
+            const initialCategory = @json(old('institution_category', ''));
             const minStudiBanding = @json($minStudiBandingDate);
             const todayDate      = @json($todayDate);
             const blockedDates   = @json($blockedDates);
@@ -383,6 +388,7 @@
             const radios        = document.querySelectorAll('input[name="visit_type"]');
             const secStudi      = document.getElementById('section-studi-banding');
             const secTamu       = document.getElementById('section-tamu-umum');
+            const categorySelect= document.getElementById('institution_category');
             const visitDateInput= document.getElementById('visit_date');
             const dateHint      = document.getElementById('date-hint');
             const selectedDateLabel = document.getElementById('selected-date-label');
@@ -474,12 +480,43 @@
                 ? flatpickrInstance.formatDate(flatpickrInstance.selectedDates[0], 'Y-m-d')
                 : null);
 
+            let isInitialCategorySync = true;
+
+            function syncCategoryOptions(visitType) {
+                const options = categoriesByType[visitType] || [];
+                const targetValue = isInitialCategorySync ? initialCategory : categorySelect.value;
+                isInitialCategorySync = false;
+
+                categorySelect.innerHTML = '';
+
+                const placeholderOption = document.createElement('option');
+                placeholderOption.value = '';
+                placeholderOption.textContent = '— Pilih Kategori Tamu —';
+                categorySelect.appendChild(placeholderOption);
+
+                options.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category;
+                    option.textContent = category;
+                    if (category === targetValue) {
+                        option.selected = true;
+                    }
+                    categorySelect.appendChild(option);
+                });
+
+                if (!options.includes(targetValue)) {
+                    categorySelect.value = '';
+                }
+            }
+
             function syncMode() {
                 const selected = document.querySelector('input[name="visit_type"]:checked')?.value || 'studi_banding';
                 const minimumDate = selected === 'studi_banding' ? minStudiBanding : todayDate;
                 const previousDate = flatpickrInstance.selectedDates[0]
                     ? flatpickrInstance.formatDate(flatpickrInstance.selectedDates[0], 'Y-m-d')
                     : visitDateInput.value;
+
+                syncCategoryOptions(selected);
 
                 if (selected === 'studi_banding') {
                     secStudi.classList.remove('hidden');

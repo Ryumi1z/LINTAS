@@ -68,6 +68,8 @@ class BookingController extends Controller
             ->values()
             ->all();
 
+        $institutionCategories = $this->institutionCategoriesByType();
+
         return view('public.booking', compact(
             'topics',
             'sessions',
@@ -78,17 +80,20 @@ class BookingController extends Controller
             'partialBookedDates',
             'fullBookedDates',
             'bookedCountsByDateSession',
+            'institutionCategories',
         ));
     }
 
     public function store(Request $request): RedirectResponse
     {
         $visitType = $request->input('visit_type', 'studi_banding');
+        $categoriesByType = $this->institutionCategoriesByType();
+        $allowedCategories = $categoriesByType[$visitType] ?? [];
 
         $rules = [
             'visit_type' => ['required', Rule::in(['studi_banding', 'tamu_umum'])],
             'institution_name' => ['required', 'string', 'max:255'],
-            'institution_category' => ['required', 'string', 'max:100'],
+            'institution_category' => ['required', 'string', 'max:100', Rule::in($allowedCategories)],
             'pic_name' => ['required', 'string', 'max:255'],
             'pic_phone' => ['required', 'string', 'max:30'],
             'participant_count' => ['required', 'integer', 'min:1'],
@@ -109,6 +114,7 @@ class BookingController extends Controller
         }
 
         $validated = $request->validate($rules, [
+            'institution_category.in' => 'Kategori tamu yang dipilih tidak sesuai dengan jenis kunjungan.',
             'visit_date.after_or_equal' => $visitType === 'studi_banding'
                 ? 'Pengajuan studi banding wajib dilakukan minimal H-3 sebelum tanggal kunjungan.'
                 : 'Tanggal kunjungan tidak boleh di masa lalu.',
@@ -236,5 +242,29 @@ class BookingController extends Controller
         }
 
         return $prefix.str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Daftar kategori tamu yang diizinkan per jenis kunjungan.
+     *
+     * @return array<string, list<string>>
+     */
+    private function institutionCategoriesByType(): array
+    {
+        return [
+            'studi_banding' => [
+                'Sekolah (SD / SMP / SMA / SMK)',
+                'Perguruan Tinggi / Universitas',
+                'Instansi Pemerintah / Dinas',
+                'Perusahaan / Industri',
+            ],
+            'tamu_umum' => [
+                'Orang Tua / Wali Murid',
+                'Alumni',
+                'Perusahaan / Industri',
+                'Instansi Pemerintah / Dinas',
+                'Tamu Umum / Lainnya',
+            ],
+        ];
     }
 }
